@@ -1,0 +1,60 @@
+# After fix: branch fix/duration-feedback — 2026-12-02 12:24 UTC
+$ cd final && npm test
+
+> smart-campus-room-checker@2.0.0 test
+> node --test --test-reporter=spec
+
+✔ #2: 121 minutes is rejected with the length, the limit and the latest end time (3.5855ms)
+✔ #2: exactly 120 minutes is still accepted (0.4844ms)
+✔ #2: 0 minutes keeps the existing 'end after start' message (0.2675ms)
+✔ #2: the latest end time is computed from the start, not hard-coded (0.5351ms)
+✔ #2: overlap, blocked room and adjacent intervals are unchanged (0.4485ms)
+✔ #2: a rejected 121-minute request leaves all booking data unchanged (2.1525ms)
+✔ Catalog: at least four rooms, each with id, name, capacity, equipment, blocked status and bookings (1.4957ms)
+✔ F1 boundary: exact capacity is included (20 attendees -> Media Lab 310, capacity 20) (0.2955ms)
+✔ F1 boundary: insufficient capacity is excluded (21 attendees -> Media Lab 310 gone) (1.0744ms)
+✔ F2: room must contain ALL selected equipment (0.3238ms)
+✔ F2: a room with only some of the required equipment is excluded (0.3016ms)
+✔ F1 + F2 combined, and filtering does not mutate the catalog (0.258ms)
+✔ F3: a blocked room that matches the filters is still not available (0.6627ms)
+✔ F4: no matching rooms returns an empty list (used for the empty state) (0.2349ms)
+✔ F5 / per-room data: the same slot gives different results for different rooms (0.6122ms)
+✔ AC1: end time before start time is rejected (2.7207ms)
+✔ AC1: start time in the past (before fixed 09:00) is rejected (0.3601ms)
+✔ AC1: missing fields are rejected with a clear message (0.4502ms)
+✔ AC2 boundary: exactly 120 minutes is accepted (0.3869ms)
+✔ AC2 boundary: 121 minutes is rejected (0.6277ms)
+✔ AC3 / F3: a blocked room is never reported as available (0.3059ms)
+✔ AC4 boundary: touching intervals are allowed (11:00–12:00 after 10:00–11:00, 09:00–10:00 before it) (0.3923ms)
+✔ AC4 boundary: overlapping intervals are rejected (partial and enclosing) (0.3257ms)
+✔ AC5: checking availability never changes booking data, and the data is frozen (1.2498ms)
+✔ UI: impossible requirements show the empty state (F4) (117.1241ms)
+✔ UI: switching rooms refreshes the availability result (F5) (46.7279ms)
+✔ UI: a selected room that is filtered out is deselected and the result asks for a room (33.4969ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1828.6161
+
+$ cd initial && npm test
+✔ AC5: booking data is not mutated by a check (0.8465ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 171.8021
+
+$ sha256sum (rule engine + data, must equal baseline)
+70b27e70b774e888bfb589bb733bad38e6502fb8ea5726ea175e8f1731fec3cb *final/src/data/rooms.js
+a616879ab8fa67093ee4a42ea2ac20d86a37b5d6a56f4adec0dd4a7298f8d211 *final/src/domain/availability.js
+2fa9ac8bfa385e65ef2722215823d8b9f105d1169c2c480ef9c5d78bc37dbcc2 *final/src/domain/filter.js
+
+$ diff against baseline hashes
+identical

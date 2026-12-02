@@ -1,0 +1,48 @@
+# Issue #2 RED check: new test file against the OLD time.js from main (45001ee) — 2026-12-02 12:24 UTC
+$ cd final && node --test tests/duration-feedback.test.js
+✖ #2: 121 minutes is rejected with the length, the limit and the latest end time (3.4298ms)
+✔ #2: exactly 120 minutes is still accepted (0.5404ms)
+✔ #2: 0 minutes keeps the existing 'end after start' message (0.2955ms)
+✖ #2: the latest end time is computed from the start, not hard-coded (0.5335ms)
+✔ #2: overlap, blocked room and adjacent intervals are unchanged (0.4806ms)
+✔ #2: a rejected 121-minute request leaves all booking data unchanged (1.2997ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143.162
+
+✖ failing tests:
+
+test at tests\duration-feedback.test.js:12:1
+✖ #2: 121 minutes is rejected with the length, the limit and the latest end time (3.4298ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Bookings are limited to 120 minutes.'
+  - 'Too long: 15:00–17:01 is 121 minutes. Bookings are limited to 120 minutes — choose an end time no later than 17:00.'
+  
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Bookings are limited to 120 minutes.',
+    expected: 'Too long: 15:00–17:01 is 121 minutes. Bookings are limited to 120 minutes — choose an end time no later than 17:00.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\duration-feedback.test.js:38:1
+✖ #2: the latest end time is computed from the start, not hard-coded (0.5335ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /09:30–12:00 is 150 minutes/. Input:
+  
+  'Bookings are limited to 120 minutes.'
+  
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Bookings are limited to 120 minutes.',
+    expected: /09:30–12:00 is 150 minutes/,
+    operator: 'match',
+    diff: 'simple'
+  }

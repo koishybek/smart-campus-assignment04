@@ -1,0 +1,37 @@
+# Practice 13 — baseline (main @ 45001ee) — 2026-12-02 12:22 UTC
+$ node -v
+v24.19.0
+$ cd final && npm test
+
+> smart-campus-room-checker@2.0.0 test
+> node --test --test-reporter=spec
+
+✔ Catalog: at least four rooms, each with id, name, capacity, equipment, blocked status and bookings (1.5258ms)
+✔ F1 boundary: exact capacity is included (20 attendees -> Media Lab 310, capacity 20) (0.3852ms)
+✔ F1 boundary: insufficient capacity is excluded (21 attendees -> Media Lab 310 gone) (1.2109ms)
+✔ F2: room must contain ALL selected equipment (0.2324ms)
+✔ F2: a room with only some of the required equipment is excluded (0.199ms)
+✔ F1 + F2 combined, and filtering does not mutate the catalog (0.1626ms)
+✔ F3: a blocked room that matches the filters is still not available (0.4762ms)
+✔ F4: no matching rooms returns an empty list (used for the empty state) (0.1662ms)
+✔ F5 / per-room data: the same slot gives different results for different rooms (0.4344ms)
+✔ AC1: end time before start time is rejected (2.5725ms)
+✔ AC1: start time in the past (before fixed 09:00) is rejected (0.2318ms)
+✔ AC1: missing fields are rejected with a clear message (0.2874ms)
+✔ AC2 boundary: exactly 120 minutes is accepted (0.2567ms)
+✔ AC2 boundary: 121 minutes is rejected (0.3638ms)
+✔ AC3 / F3: a blocked room is never reported as available (0.2248ms)
+✔ AC4 boundary: touching intervals are allowed (11:00–12:00 after 10:00–11:00, 09:00–10:00 before it) (0.2797ms)
+✔ AC4 boundary: overlapping intervals are rejected (partial and enclosing) (0.1841ms)
+✔ AC5: checking availability never changes booking data, and the data is frozen (0.7265ms)
+✔ UI: impossible requirements show the empty state (F4) (161.781ms)
+✔ UI: switching rooms refreshes the availability result (F5) (71.9168ms)
+✔ UI: a selected room that is filtered out is deselected and the result asks for a room (49.0974ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2574.1858
