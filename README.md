@@ -12,6 +12,7 @@ Software Engineering, Assignment #04: AI-assisted software evolution, refactorin
 | `docs/REPORT.md` | Tasks 1–5: codebase analysis, plan, refactoring diagrams, test evidence, quality comparison |
 | `docs/AI_USE.md` | Task 6 reflection and AI-use record (tool, date, prompts, outputs, problems, verification) |
 | `docs/test-results-*.txt` | Actual output of the test commands |
+| `docs/practice13/` | Practice #13: issues #1/#2, PR #3, test evidence, AI review log, background-agent plan, report |
 | `docs/screenshot-*.png` | Browser screenshots: conflict, room switch → available, empty state, mobile |
 
 ## Requirements
