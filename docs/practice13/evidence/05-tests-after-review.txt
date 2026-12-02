@@ -1,0 +1,56 @@
+# After AI-review fixes — branch fix/duration-feedback — 2026-12-02 12:27 UTC
+$ cd final && npm test
+
+> smart-campus-room-checker@2.0.0 test
+> node --test --test-reporter=spec
+
+✔ #2: 121 minutes is rejected with the length, the limit and the latest end time (2.1808ms)
+✔ #2: exactly 120 minutes is still accepted (0.5884ms)
+✔ #2: 0 minutes keeps the existing 'end after start' message (0.3068ms)
+✔ #2: the latest end time is computed from the start, not hard-coded (0.3886ms)
+✔ #2: overlap, blocked room and adjacent intervals are unchanged (0.3284ms)
+✔ #2: booking data is frozen and unchanged after every kind of check (1.7194ms)
+✔ Catalog: at least four rooms, each with id, name, capacity, equipment, blocked status and bookings (2.3538ms)
+✔ F1 boundary: exact capacity is included (20 attendees -> Media Lab 310, capacity 20) (0.4993ms)
+✔ F1 boundary: insufficient capacity is excluded (21 attendees -> Media Lab 310 gone) (1.2654ms)
+✔ F2: room must contain ALL selected equipment (0.2059ms)
+✔ F2: a room with only some of the required equipment is excluded (0.182ms)
+✔ F1 + F2 combined, and filtering does not mutate the catalog (0.1622ms)
+✔ F3: a blocked room that matches the filters is still not available (0.4984ms)
+✔ F4: no matching rooms returns an empty list (used for the empty state) (0.1893ms)
+✔ F5 / per-room data: the same slot gives different results for different rooms (0.5708ms)
+✔ AC1: end time before start time is rejected (1.643ms)
+✔ AC1: start time in the past (before fixed 09:00) is rejected (0.272ms)
+✔ AC1: missing fields are rejected with a clear message (0.3526ms)
+✔ AC2 boundary: exactly 120 minutes is accepted (0.2414ms)
+✔ AC2 boundary: 121 minutes is rejected (0.2948ms)
+✔ AC3 / F3: a blocked room is never reported as available (0.1648ms)
+✔ AC4 boundary: touching intervals are allowed (11:00–12:00 after 10:00–11:00, 09:00–10:00 before it) (0.2091ms)
+✔ AC4 boundary: overlapping intervals are rejected (partial and enclosing) (0.2457ms)
+✔ AC5: checking availability never changes booking data, and the data is frozen (0.791ms)
+✔ UI: impossible requirements show the empty state (F4) (127.5877ms)
+✔ UI: switching rooms refreshes the availability result (F5) (74.8782ms)
+✔ UI: a selected room that is filtered out is deselected and the result asks for a room (53.2518ms)
+✔ UI (#1): a 121-minute request shows the new message in the hint and the result (24.0392ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1749.4504
+$ cd initial && npm test
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+$ rule engine + data hashes vs baseline
+identical
+
+# Reviewer-claim probes (P3, P4)
+21:58-23:59 -> {"ok":false,"code":"too-long","message":"Too long: 21:58–23:59 is 121 minutes. Bookings are limited to 120 minutes — choose an end time no later than 23:58."}
+22:00-23:59 -> {"ok":true,"start":29904360,"end":29904479}
+9:5-12:00 -> {"ok":false,"code":"too-long","message":"Too long: 9:5–12:00 is 175 minutes. Bookings are limited to 120 minutes — choose an end time no later than 11:05."}
+abc-12:00 -> {"ok":true,"start":null,"end":29903760}
+$ git show main:final/src/domain/time.js | node (pre-existing "abc" behaviour on main)
+main abc-12:00 -> {"ok":true,"start":null,"end":29903760}

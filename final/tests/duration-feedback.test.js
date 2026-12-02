@@ -33,6 +33,9 @@ test("#2: 0 minutes keeps the existing 'end after start' message", () => {
   assert.equal(v.ok, false);
   assert.equal(v.code, "order");
   assert.equal(v.message, "End time must be after start time.");
+  const r = checkAvailability(room("R-520"), req("15:00", "15:00"), NOW);
+  assert.equal(r.available, false);
+  assert.equal(r.status, "invalid");
 });
 
 test("#2: the latest end time is computed from the start, not hard-coded", () => {
@@ -44,12 +47,21 @@ test("#2: the latest end time is computed from the start, not hard-coded", () =>
 test("#2: overlap, blocked room and adjacent intervals are unchanged", () => {
   assert.equal(checkAvailability(room("R-204"), req("10:30", "11:30"), NOW).status, "conflict");
   assert.equal(checkAvailability(room("R-415"), req("15:00", "16:00"), NOW).status, "blocked");
-  assert.equal(checkAvailability(room("R-204"), req("11:00", "13:00"), NOW).available, true);
+  assert.equal(checkAvailability(room("R-204"), req("11:00", "13:00"), NOW).available, true); // touches end of 10:00 and start of 13:00
+  assert.equal(checkAvailability(room("R-204"), req("09:00", "10:00"), NOW).available, true); // touches start of 10:00 booking
 });
 
-test("#2: a rejected 121-minute request leaves all booking data unchanged", () => {
+test("#2: booking data is frozen and unchanged after every kind of check", () => {
+  // Review T2 (corrected): ROOMS is deep-frozen, so a mutation would throw. Assert the freeze
+  // explicitly and run every result path, not only the 121-minute one, before comparing.
+  assert.ok(Object.isFrozen(ROOMS) && ROOMS.every(r => Object.isFrozen(r) && Object.isFrozen(r.bookings)));
   const before = structuredClone(ROOMS);
-  checkAvailability(room("R-520"), req("15:00", "17:01"), NOW);
-  checkAvailability(room("R-204"), req("10:00", "12:01"), NOW);
+  const results = [
+    checkAvailability(room("R-520"), req("15:00", "17:01"), NOW).status, // too long
+    checkAvailability(room("R-520"), req("15:00", "17:00"), NOW).status, // available
+    checkAvailability(room("R-204"), req("10:30", "11:30"), NOW).status, // conflict
+    checkAvailability(room("R-415"), req("15:00", "16:00"), NOW).status  // blocked
+  ];
+  assert.deepEqual(results, ["invalid", "available", "conflict", "blocked"]);
   assert.deepEqual(ROOMS, before);
 });

@@ -52,3 +52,16 @@ test("UI: a selected room that is filtered out is deselected and the result asks
   assert.equal(doc.querySelector('input[name="room"][value="R-310"]'), null);
   assert.equal(result().dataset.status, "no-room");
 });
+
+test("UI (#1): a 121-minute request shows the new message in the hint and the result", async () => {
+  const { doc, set, pickRoom, submit, result } = await setup();
+  const expected = "Too long: 15:00–17:01 is 121 minutes. Bookings are limited to 120 minutes — choose an end time no later than 17:00.";
+  set("start", "15:00"); set("end", "17:01");
+  pickRoom("R-520"); submit();
+  assert.equal(doc.getElementById("hint").textContent, expected);
+  assert.equal(result().textContent, expected);
+  assert.equal(result().dataset.status, "invalid");
+  set("end", "17:00");
+  assert.equal(result().dataset.status, "available");
+  assert.equal(doc.getElementById("hint").textContent, "");
+});
