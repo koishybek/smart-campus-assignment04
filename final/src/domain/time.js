@@ -8,16 +8,19 @@ export function toMinutes(date, time) {
   return Date.UTC(y, m - 1, d, hh, mm) / 60000;
 }
 
-/** "HH:MM" plus whole minutes, as "HH:MM" on a 24-hour clock. */
-function addMinutes(time, minutes) {
-  const [hh, mm] = time.split(":").map(Number);
-  const total = (hh * 60 + mm + minutes) % (24 * 60);
-  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+/**
+ * Time of day ("HH:MM") for a value from toMinutes(). toMinutes counts UTC minutes,
+ * so the remainder of a day is the clock time. The wrap past midnight is defensive only:
+ * start and end share one date, so a too-long slot always ends on the same day.
+ */
+function formatTimeOfDay(totalMinutes) {
+  const m = totalMinutes % (24 * 60);
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }
 
 /** Issue #1: say how long the request was, what the limit is and how to fix it. */
-function tooLongMessage(start, end, minutes) {
-  const latestEnd = addMinutes(start, MAX_DURATION_MINUTES);
+function tooLongMessage(start, end, startMinutes, minutes) {
+  const latestEnd = formatTimeOfDay(startMinutes + MAX_DURATION_MINUTES);
   return `Too long: ${start}–${end} is ${minutes} minutes. Bookings are limited to ` +
     `${MAX_DURATION_MINUTES} minutes — choose an end time no later than ${latestEnd}.`;
 }
@@ -37,7 +40,7 @@ export function validateSlot({ date, start, end }, now) {
     return { ok: false, code: "past", message: "Start time cannot be in the past." };
   }
   if (e - s > MAX_DURATION_MINUTES) {
-    return { ok: false, code: "too-long", message: tooLongMessage(start, end, e - s) };
+    return { ok: false, code: "too-long", message: tooLongMessage(start, end, s, e - s) };
   }
   return { ok: true, start: s, end: e };
 }
